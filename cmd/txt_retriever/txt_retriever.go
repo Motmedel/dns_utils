@@ -17,21 +17,21 @@ import (
 	dnsUtilsLog "github.com/Motmedel/dns_utils/pkg/log"
 	dnsUtilsClient "github.com/Motmedel/dns_utils/pkg/types/client"
 	dnsUtilsClientConfig "github.com/Motmedel/dns_utils/pkg/types/client/config"
-	altshiftContext "github.com/altshiftab/utils_go/pkg/context"
-	altshiftErrors "github.com/altshiftab/utils_go/pkg/errors"
-	altshiftLog "github.com/altshiftab/utils_go/pkg/log"
-	motmedelErrorLogger "github.com/altshiftab/utils_go/pkg/log/error_logger"
+	motmedelContext "github.com/Motmedel/utils_go/pkg/context"
+	motmedelErrors "github.com/Motmedel/utils_go/pkg/errors"
+	motmedelLog "github.com/Motmedel/utils_go/pkg/log"
+	motmedelErrorLogger "github.com/Motmedel/utils_go/pkg/log/error_logger"
 	"golang.org/x/sync/semaphore"
 )
 
 func main() {
 	logger := &motmedelErrorLogger.Logger{
 		Logger: slog.New(
-			&altshiftLog.ContextHandler{
+			&motmedelLog.ContextHandler{
 				Next: slog.NewJSONHandler(os.Stderr, nil),
-				Extractors: []altshiftLog.ContextExtractor{
+				Extractors: []motmedelLog.ContextExtractor{
 					dnsUtilsLog.DnsContextExtractor,
-					&altshiftLog.ErrorContextExtractor{SkipStackTrace: true},
+					&motmedelLog.ErrorContextExtractor{SkipStackTrace: true},
 				},
 			},
 		),
@@ -61,7 +61,7 @@ func main() {
 		if err != nil {
 			logger.FatalWithExitingMessage(
 				"An error occurred when opening the input file.",
-				altshiftErrors.New(fmt.Errorf("os open (input file): %w", err), inPath),
+				motmedelErrors.New(fmt.Errorf("os open (input file): %w", err), inPath),
 			)
 		}
 	}
@@ -98,7 +98,7 @@ func main() {
 		if err := weightedSemaphore.Acquire(context.Background(), acquireWeight); err != nil {
 			logger.FatalWithExitingMessage(
 				"An error occurred when acquiring the weighted semaphore.",
-				altshiftErrors.New(fmt.Errorf("sempaphore acquire: %w", err), acquireWeight),
+				motmedelErrors.New(fmt.Errorf("sempaphore acquire: %w", err), acquireWeight),
 			)
 		}
 
@@ -111,9 +111,9 @@ func main() {
 			weightedSemaphore.Release(acquireWeight)
 			if err != nil {
 				logger.WarnContext(
-					altshiftContext.WithError(
+					motmedelContext.WithError(
 						ctx,
-						altshiftErrors.New(
+						motmedelErrors.New(
 							fmt.Errorf("get prefixed txt record strings: %w", err),
 							domain, dnsServerAddress,
 						),

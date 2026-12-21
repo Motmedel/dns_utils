@@ -7,17 +7,17 @@ import (
 
 	dnsUtilsContext "github.com/Motmedel/dns_utils/pkg/context"
 	dnsUtilsTypes "github.com/Motmedel/dns_utils/pkg/types"
-	altshiftErrors "github.com/altshiftab/utils_go/pkg/errors"
-	"github.com/altshiftab/utils_go/pkg/errors/types/empty_error"
+	motmedelErrors "github.com/Motmedel/utils_go/pkg/errors"
+	"github.com/Motmedel/utils_go/pkg/errors/types/empty_error"
 	"github.com/miekg/dns"
 )
 
 func extractDnsContext(t *testing.T, err error) *dnsUtilsTypes.DnsContext {
 	t.Helper()
 
-	var extErr *altshiftErrors.ExtendedError
+	var extErr *motmedelErrors.ExtendedError
 	if !errors.As(err, &extErr) {
-		t.Fatalf("expected *altshiftErrors.ExtendedError, got %T (%v)", err, err)
+		t.Fatalf("expected *motmedelErrors.ExtendedError, got %T (%v)", err, err)
 	}
 	ctxPtr := extErr.GetContext()
 	if ctxPtr == nil {

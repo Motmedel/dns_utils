@@ -6,7 +6,7 @@ import (
 	"testing"
 
 	dnsUtilsErrors "github.com/Motmedel/dns_utils/pkg/errors"
-	altshiftErrors "github.com/altshiftab/utils_go/pkg/errors"
+	motmedelErrors "github.com/Motmedel/utils_go/pkg/errors"
 	"github.com/miekg/dns"
 )
 
@@ -199,7 +199,7 @@ func TestGetSpfRecord_ParseFailureReturnsRawAndError(t *testing.T) {
 	if err == nil {
 		t.Fatal("expected parse error")
 	}
-	if !altshiftErrors.IsAny(err, altshiftErrors.ErrSyntaxError, altshiftErrors.ErrSemanticError) {
+	if !motmedelErrors.IsAny(err, motmedelErrors.ErrSyntaxError, motmedelErrors.ErrSemanticError) {
 		t.Fatalf("err: got %v want syntax or semantic", err)
 	}
 	if record == nil {

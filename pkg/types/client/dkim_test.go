@@ -10,7 +10,7 @@ import (
 
 	dnsUtilsErrors "github.com/Motmedel/dns_utils/pkg/errors"
 	"github.com/Motmedel/dns_utils/pkg/types/client/config"
-	"github.com/altshiftab/utils_go/pkg/errors/types/nil_error"
+	"github.com/Motmedel/utils_go/pkg/errors/types/nil_error"
 	"github.com/miekg/dns"
 )
 
@@ -350,9 +350,11 @@ func TestGetDkimRecordString(t *testing.T) {
 
 	t.Run("composes selector and domain", func(t *testing.T) {
 		t.Parallel()
-		var seen string
 		client, teardown := startTestDnsServer(t, func(w dns.ResponseWriter, r *dns.Msg) {
-			seen = r.Question[0].Name
+			const wantQuery = "selector1._domainkey.example.com."
+			if seen := r.Question[0].Name; seen != wantQuery {
+				t.Errorf("query = %q, want %q", seen, wantQuery)
+			}
 			txtHandler([][]string{{validDkimRecordString}})(w, r)
 		})
 		defer teardown()
@@ -363,10 +365,6 @@ func TestGetDkimRecordString(t *testing.T) {
 		}
 		if got != validDkimRecordString {
 			t.Errorf("got = %q, want %q", got, validDkimRecordString)
-		}
-		const wantQuery = "selector1._domainkey.example.com."
-		if seen != wantQuery {
-			t.Errorf("query = %q, want %q", seen, wantQuery)
 		}
 	})
 

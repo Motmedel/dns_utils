@@ -9,8 +9,8 @@ import (
 
 	dnsUtilsContext "github.com/Motmedel/dns_utils/pkg/context"
 	dnsUtilsTypes "github.com/Motmedel/dns_utils/pkg/types"
-	"github.com/altshiftab/utils_go/pkg/net/types/flow_tuple"
-	"github.com/altshiftab/utils_go/pkg/schema"
+	"github.com/Motmedel/utils_go/pkg/net/types/flow_tuple"
+	"github.com/Motmedel/utils_go/pkg/schema"
 	"github.com/miekg/dns"
 )
 

@@ -11,9 +11,9 @@ import (
 	dnsUtilsContext "github.com/Motmedel/dns_utils/pkg/context"
 	dnsUtilsErrors "github.com/Motmedel/dns_utils/pkg/errors"
 	dnsUtilsTypes "github.com/Motmedel/dns_utils/pkg/types"
-	altshiftErrors "github.com/altshiftab/utils_go/pkg/errors"
-	"github.com/altshiftab/utils_go/pkg/errors/types/empty_error"
-	"github.com/altshiftab/utils_go/pkg/errors/types/nil_error"
+	motmedelErrors "github.com/Motmedel/utils_go/pkg/errors"
+	"github.com/Motmedel/utils_go/pkg/errors/types/empty_error"
+	"github.com/Motmedel/utils_go/pkg/errors/types/nil_error"
 	"github.com/miekg/dns"
 )
 
@@ -294,9 +294,9 @@ func assertEmptyField(t *testing.T, err error, field string) {
 func extractDnsContext(t *testing.T, err error) *dnsUtilsTypes.DnsContext {
 	t.Helper()
 
-	var extErr *altshiftErrors.ExtendedError
+	var extErr *motmedelErrors.ExtendedError
 	if !errors.As(err, &extErr) {
-		t.Fatalf("expected *altshiftErrors.ExtendedError, got %T (%v)", err, err)
+		t.Fatalf("expected *motmedelErrors.ExtendedError, got %T (%v)", err, err)
 	}
 	ctxPtr := extErr.GetContext()
 	if ctxPtr == nil {

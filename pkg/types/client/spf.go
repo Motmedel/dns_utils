@@ -7,8 +7,8 @@ import (
 	"strings"
 
 	dnsUtilsErrors "github.com/Motmedel/dns_utils/pkg/errors"
-	"github.com/altshiftab/utils_go/pkg/dns/spf"
-	altshiftErrors "github.com/altshiftab/utils_go/pkg/errors"
+	"github.com/Motmedel/utils_go/pkg/dns/spf"
+	motmedelErrors "github.com/Motmedel/utils_go/pkg/errors"
 	"github.com/miekg/dns"
 )
 
@@ -27,7 +27,7 @@ func (c *Client) GetSpfRecordString(ctx context.Context, domain string) (string,
 	recordStrings, err := c.GetPrefixedTxtRecordStrings(ctx, domain, prefix)
 	rcodeError, isRcodeError := errors.AsType[*dnsUtilsErrors.RcodeError](err)
 	if err != nil && (!isRcodeError || rcodeError.Rcode != dns.RcodeNameError) {
-		return "", altshiftErrors.New(
+		return "", motmedelErrors.New(
 			fmt.Errorf("get prefixed txt record strings: %w", err),
 			domain, prefix,
 		)
@@ -65,7 +65,7 @@ func (c *Client) GetSpfRecord(ctx context.Context, domain string) (*spf.Record, 
 	record, err := spf.ParseSpfRecord(recordBytes)
 	if err != nil {
 		record = &spf.Record{Raw: recordString, Domain: domain}
-		return record, altshiftErrors.New(fmt.Errorf("parse spf record: %w", err), recordBytes)
+		return record, motmedelErrors.New(fmt.Errorf("parse spf record: %w", err), recordBytes)
 	}
 	if record == nil {
 		return nil, nil

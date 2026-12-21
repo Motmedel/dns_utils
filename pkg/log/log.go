@@ -12,14 +12,14 @@ import (
 	dnsUtilsContext "github.com/Motmedel/dns_utils/pkg/context"
 	"github.com/Motmedel/dns_utils/pkg/dns_utils"
 	dnsUtilsTypes "github.com/Motmedel/dns_utils/pkg/types"
-	altshiftErrors "github.com/altshiftab/utils_go/pkg/errors"
-	altshiftIter "github.com/altshiftab/utils_go/pkg/iter"
-	altshiftJson "github.com/altshiftab/utils_go/pkg/json"
-	altshiftLog "github.com/altshiftab/utils_go/pkg/log"
-	"github.com/altshiftab/utils_go/pkg/net/types/domain_parts"
-	"github.com/altshiftab/utils_go/pkg/net/types/flow_tuple"
-	"github.com/altshiftab/utils_go/pkg/schema"
-	schemaUtils "github.com/altshiftab/utils_go/pkg/schema/utils"
+	motmedelErrors "github.com/Motmedel/utils_go/pkg/errors"
+	motmedelIter "github.com/Motmedel/utils_go/pkg/iter"
+	motmedelJson "github.com/Motmedel/utils_go/pkg/json"
+	motmedelLog "github.com/Motmedel/utils_go/pkg/log"
+	"github.com/Motmedel/utils_go/pkg/net/types/domain_parts"
+	"github.com/Motmedel/utils_go/pkg/net/types/flow_tuple"
+	"github.com/Motmedel/utils_go/pkg/schema"
+	schemaUtils "github.com/Motmedel/utils_go/pkg/schema/utils"
 	"github.com/miekg/dns"
 )
 
@@ -93,7 +93,7 @@ func EnrichWithDnsMessage(base *schema.Base, message *dns.Msg) {
 		)
 	}
 
-	ecsDns.ResolvedIp = altshiftIter.Set(resolvedIps)
+	ecsDns.ResolvedIp = motmedelIter.Set(resolvedIps)
 
 	if message.Response {
 		ecsDns.ResponseCode = dns.RcodeToString[message.Rcode]
@@ -323,16 +323,16 @@ func ExtractDnsContext(ctx context.Context, record *slog.Record) error {
 				base.Message = ""
 			}
 
-			baseMap, err := altshiftJson.ObjectToMap(base)
+			baseMap, err := motmedelJson.ObjectToMap(base)
 			if err != nil {
-				return altshiftErrors.NewWithTrace(fmt.Errorf("object to map: %w", err), base)
+				return motmedelErrors.NewWithTrace(fmt.Errorf("object to map: %w", err), base)
 			}
 
-			record.Add(altshiftLog.AttrsFromMap(baseMap)...)
+			record.Add(motmedelLog.AttrsFromMap(baseMap)...)
 		}
 	}
 
 	return nil
 }
 
-var DnsContextExtractor = altshiftLog.ContextExtractorFunction(ExtractDnsContext)
+var DnsContextExtractor = motmedelLog.ContextExtractorFunction(ExtractDnsContext)

@@ -11,8 +11,8 @@ import (
 	"strings"
 
 	dnsUtilsErrors "github.com/Motmedel/dns_utils/pkg/errors"
-	"github.com/altshiftab/utils_go/pkg/dns/dkim"
-	altshiftErrors "github.com/altshiftab/utils_go/pkg/errors"
+	"github.com/Motmedel/utils_go/pkg/dns/dkim"
+	motmedelErrors "github.com/Motmedel/utils_go/pkg/errors"
 	"github.com/miekg/dns"
 )
 
@@ -50,7 +50,7 @@ func (c *Client) GetDkimRecordStringWithDomainName(
 
 	answers, err := c.GetDnsAnswers(ctx, domainName, dns.TypeTXT)
 	if rcodeError, ok := errors.AsType[*dnsUtilsErrors.RcodeError](err); err != nil && (!ok || rcodeError.Rcode != dns.RcodeNameError) {
-		return "", altshiftErrors.New(
+		return "", motmedelErrors.New(
 			fmt.Errorf("get dns answers: %w", err),
 			domainName,
 		)
@@ -91,7 +91,7 @@ func (c *Client) GetDkimRecordString(
 	domainName := fmt.Sprintf("%s._domainkey.%s", selector, domain)
 	recordString, err := c.GetDkimRecordStringWithDomainName(ctx, domainName)
 	if err != nil {
-		return "", altshiftErrors.New(
+		return "", motmedelErrors.New(
 			fmt.Errorf("get record string with domain name: %w", err),
 			domainName, c,
 		)
@@ -126,7 +126,7 @@ func (c *Client) GetDkimRecord(
 	record, err := dkim.ParseRecord(recordBytes)
 	if err != nil {
 		record = &dkim.Record{Raw: recordString, Domain: domain}
-		return record, altshiftErrors.New(fmt.Errorf("parse dkim record: %w", err), recordBytes)
+		return record, motmedelErrors.New(fmt.Errorf("parse dkim record: %w", err), recordBytes)
 	}
 	if record == nil {
 		return nil, nil
