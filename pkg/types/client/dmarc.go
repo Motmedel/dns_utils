@@ -7,8 +7,7 @@ import (
 	"strings"
 
 	dnsUtilsErrors "github.com/Motmedel/dns_utils/pkg/errors"
-	dmarcParsing "github.com/Motmedel/utils_go/pkg/dns/parsing/dmarc"
-	dnsTypes "github.com/Motmedel/utils_go/pkg/dns/types"
+	"github.com/Motmedel/utils_go/pkg/dns/dmarc"
 	motmedelErrors "github.com/Motmedel/utils_go/pkg/errors"
 	"github.com/miekg/dns"
 )
@@ -34,7 +33,7 @@ func (c *Client) GetDmarcRecordStringWithSubdomain(
 
 	var rcodeError *dnsUtilsErrors.RcodeError
 
-	prefix := dnsTypes.DmarcPrefix
+	prefix := dmarc.Prefix
 	recordStrings, err := c.GetPrefixedTxtRecordStrings(ctx, subdomain, prefix)
 	if err != nil && !(errors.As(err, &rcodeError) && rcodeError.Rcode == dns.RcodeNameError) {
 		return "", motmedelErrors.New(
@@ -55,7 +54,7 @@ func (c *Client) GetDmarcRecordStringWithSubdomain(
 func (c *Client) GetDmarcRecordWithSubdomain(
 	ctx context.Context,
 	subdomain string,
-) (*dnsTypes.DmarcRecord, error) {
+) (*dmarc.Record, error) {
 	if err := ctx.Err(); err != nil {
 		return nil, err
 	}
@@ -76,9 +75,9 @@ func (c *Client) GetDmarcRecordWithSubdomain(
 	}
 
 	recordBytes := []byte(recordString)
-	record, err := dmarcParsing.ParseDmarcRecord(recordBytes)
+	record, err := dmarc.ParseDmarcRecord(recordBytes)
 	if err != nil {
-		record = &dnsTypes.DmarcRecord{Raw: recordString}
+		record = &dmarc.Record{Raw: recordString}
 		return record, motmedelErrors.New(fmt.Errorf("parse dmarc record: %w", err), recordBytes)
 	}
 
@@ -88,7 +87,7 @@ func (c *Client) GetDmarcRecordWithSubdomain(
 func (c *Client) GetDmarcRecord(
 	ctx context.Context,
 	domain string,
-) (*dnsTypes.DmarcRecord, error) {
+) (*dmarc.Record, error) {
 	if err := ctx.Err(); err != nil {
 		return nil, err
 	}

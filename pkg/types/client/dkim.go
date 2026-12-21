@@ -11,8 +11,7 @@ import (
 	"strings"
 
 	dnsUtilsErrors "github.com/Motmedel/dns_utils/pkg/errors"
-	dkimParsing "github.com/Motmedel/utils_go/pkg/dns/parsing/dkim"
-	dnsTypes "github.com/Motmedel/utils_go/pkg/dns/types"
+	"github.com/Motmedel/utils_go/pkg/dns/dkim"
 	motmedelErrors "github.com/Motmedel/utils_go/pkg/errors"
 	"github.com/miekg/dns"
 )
@@ -105,7 +104,7 @@ func (c *Client) GetDkimRecord(
 	ctx context.Context,
 	domain string,
 	selector string,
-) (*dnsTypes.DkimRecord, error) {
+) (*dkim.Record, error) {
 	if err := ctx.Err(); err != nil {
 		return nil, err
 	}
@@ -124,9 +123,9 @@ func (c *Client) GetDkimRecord(
 	}
 
 	recordBytes := []byte(recordString)
-	record, err := dkimParsing.ParseRecord(recordBytes)
+	record, err := dkim.ParseRecord(recordBytes)
 	if err != nil {
-		record = &dnsTypes.DkimRecord{Raw: recordString, Domain: domain}
+		record = &dkim.Record{Raw: recordString, Domain: domain}
 		return record, motmedelErrors.New(fmt.Errorf("parse dkim record: %w", err), recordBytes)
 	}
 	if record == nil {
